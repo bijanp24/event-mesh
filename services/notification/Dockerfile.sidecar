@@ -1,0 +1,12 @@
+FROM haskell:9.8-slim AS builder
+WORKDIR /build
+COPY services/notification/ .
+RUN cabal update && cabal build
+
+FROM node:22-slim
+WORKDIR /app
+COPY --from=builder /build/dist-newstyle /app/haskell-dist
+COPY services/notification/sidecar/ .
+RUN npm ci
+ENV HASKELL_CWD=/app
+CMD ["npx", "tsx", "sidecar.ts"]

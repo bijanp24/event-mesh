@@ -1,0 +1,14 @@
+[project]
+name = "event-mesh-inventory"
+version = "0.1.0"
+description = "Inventory service for event-mesh"
+requires-python = ">=3.12"
+dependencies = [
+    "nats-py>=2.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]

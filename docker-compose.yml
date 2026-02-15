@@ -1,0 +1,56 @@
+version: "3.8"
+
+services:
+  nats:
+    image: nats:2.10-alpine
+    command: ["--jetstream", "--store_dir=/data"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats-data:/data
+
+  order:
+    build:
+      context: .
+      dockerfile: services/order/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NATS_URL=nats://nats:4222
+      - PORT=3001
+    depends_on:
+      - nats
+
+  inventory:
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    environment:
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      - nats
+
+  query:
+    build:
+      context: .
+      dockerfile: services/query/Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      - NATS_URL=nats://nats:4222
+      - PORT=3002
+    depends_on:
+      - nats
+
+  notification-sidecar:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile.sidecar
+    environment:
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      - nats
+
+volumes:
+  nats-data:
